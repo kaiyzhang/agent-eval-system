@@ -1,0 +1,12 @@
+# Example config for a TypeScript or Java HTTP agent
+# Place this file in your project at: evals/eval_config.yaml
+
+adapter:
+  type: http
+  url: http://localhost:3000/chat
+  request_key: message      # the JSON key your agent expects input under
+  response_key: response    # the JSON key your agent returns output under
+  session_key: session_id   # the JSON key used for session tracking (multi-turn)
+  timeout: 30
+
+dataset: ../../agent-eval-system/datasets/dataset.yaml

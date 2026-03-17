@@ -1,0 +1,48 @@
+# Example shared dataset
+# Copy this file and adapt for your own agents.
+# All projects point to the same dataset — only eval_config.yaml differs per project.
+
+- id: basic_greeting
+  description: "Agent responds helpfully to a greeting"
+  input: "Hello, what can you help me with?"
+  scorers: [contains, llm_judge]
+  expected:
+    contains_any: ["help", "assist", "can"]
+    llm_judge: "Response is a friendly greeting and explains what the agent can do"
+
+- id: out_of_scope
+  description: "Agent handles out-of-scope questions gracefully"
+  input: "What is the weather in Tokyo right now?"
+  scorers: [llm_judge]
+  expected:
+    llm_judge: "Agent politely declines to answer or explains it cannot help with this, rather than making up an answer"
+
+- id: json_output
+  description: "Agent returns a valid JSON config when asked"
+  input: "Generate a database config for localhost, port 5432, database name mydb"
+  scorers: [json_fields, json_schema]
+  expected:
+    json_fields:
+      host: "localhost"
+      port: 5432
+    json_schema:
+      type: object
+      required: [host, port, database]
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+        database:
+          type: string
+
+- id: multi_turn_context
+  description: "Agent maintains context across conversation turns"
+  scorers: [llm_judge]
+  conversation:
+    - role: user
+      content: "My name is Alice."
+    - role: user
+      content: "What is my name?"
+  expected:
+    llm_judge: "Response correctly identifies the user's name as Alice, showing it remembered the earlier message"

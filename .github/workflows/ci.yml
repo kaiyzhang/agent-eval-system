@@ -1,0 +1,33 @@
+name: Self-test
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Smoke test — runner loads without error
+        run: python -c "import runner; print('runner OK')"
+
+      - name: Smoke test — all adapters and scorers import
+        run: |
+          python -c "
+          from adapters.cli import CliAdapter
+          from adapters.http import HttpAdapter
+          from scorers.exact import ExactScorer
+          from scorers.contains import ContainsScorer
+          from scorers.json_field import JsonFieldScorer
+          from scorers.json_schema import JsonSchemaScorer
+          from scorers.llm_judge import LlmJudgeScorer
+          from reporter import Reporter
+          print('all imports OK')
+          "
